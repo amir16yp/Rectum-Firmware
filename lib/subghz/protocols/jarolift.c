@@ -59,7 +59,7 @@ const SubGhzProtocolDecoder subghz_protocol_jarolift_decoder = {
     .serialize = subghz_protocol_decoder_common_serialize_data_2,
     .deserialize = subghz_protocol_decoder_jarolift_deserialize,
     .get_string = subghz_protocol_decoder_jarolift_get_string,
-    .get_hash_data_long = subghz_protocol_decoder_jarolift_get_hash_data,
+    .get_hash_data_long = NULL,
     .get_string_brief = NULL,
 };
 

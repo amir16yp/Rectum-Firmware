@@ -170,6 +170,13 @@ void subghz_protocol_decoder_common_reset(void* context);
 uint8_t subghz_protocol_decoder_common_get_hash_data(void* context);
 
 /**
+ * 32-bit hash of the last randomly received parcel (for history dedup).
+ * @param context Pointer to a decoder instance
+ * @return hash Hash sum
+ */
+uint32_t subghz_protocol_decoder_common_get_hash_data_long(void* context);
+
+/**
  * Hash sum over the decoded serial and press counter rather than the raw frame, for a
  * protocol whose parcels carry a mini counter. It must decode those fields first.
  * @param context Pointer to a decoder instance

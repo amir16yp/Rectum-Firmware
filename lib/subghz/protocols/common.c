@@ -49,6 +49,13 @@ uint8_t subghz_protocol_decoder_common_get_hash_data(void* context) {
         &instance->decoder, (instance->decoder.decode_count_bit / 8) + 1);
 }
 
+uint32_t subghz_protocol_decoder_common_get_hash_data_long(void* context) {
+    furi_assert(context);
+    SubGhzProtocolDecoderCommon* instance = context;
+    return subghz_protocol_blocks_get_hash_data_long(
+        &instance->decoder, (instance->decoder.decode_count_bit / 8) + 1);
+}
+
 uint8_t subghz_protocol_decoder_common_get_hash_data_serial(void* context) {
     furi_assert(context);
     SubGhzProtocolDecoderCommon* instance = context;

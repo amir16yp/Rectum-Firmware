@@ -68,6 +68,8 @@ typedef enum {
 
 static uint8_t alutech_at4n_counter_mode = 0;
 
+uint32_t subghz_protocol_decoder_alutech_at_4n_get_hash_data_long(void* context);
+
 const SubGhzProtocolDecoder subghz_protocol_alutech_at_4n_decoder = {
     .alloc = subghz_protocol_decoder_alutech_at_4n_alloc,
     .free = subghz_protocol_decoder_alutech_at_4n_free,

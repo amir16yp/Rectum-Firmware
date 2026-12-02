@@ -63,7 +63,7 @@ const SubGhzProtocolDecoder subghz_protocol_honeywell_decoder = {
     .serialize = subghz_protocol_decoder_common_serialize,
     .deserialize = subghz_protocol_decoder_honeywell_deserialize,
     .get_string = subghz_protocol_decoder_honeywell_get_string,
-    .get_hash_data_long = subghz_protocol_decoder_honeywell_get_hash_data,
+    .get_hash_data_long = subghz_protocol_decoder_common_get_hash_data_long,
     .get_string_brief = NULL,
 };
 
@@ -79,11 +79,12 @@ const SubGhzProtocol subghz_protocol_honeywell = {
     .name = SUBGHZ_PROTOCOL_HONEYWELL_NAME,
     .type = SubGhzProtocolTypeStatic,
     .flag = SubGhzProtocolFlag_315 | SubGhzProtocolFlag_AM | SubGhzProtocolFlag_Decodable |
-            SubGhzProtocolFlag_Load | SubGhzProtocolFlag_Save | SubGhzProtocolFlag_Send |
-            SubGhzProtocolFlag_Sensors,
+            SubGhzProtocolFlag_Load | SubGhzProtocolFlag_Save | SubGhzProtocolFlag_Send,
     .encoder = &subghz_protocol_honeywell_encoder,
     .decoder = &subghz_protocol_honeywell_decoder,
 
+
+    .filter = SubGhzProtocolFilter_Sensors,
 };
 
 static void subghz_protocol_decoder_honeywell_addbit(void* context, bool data);

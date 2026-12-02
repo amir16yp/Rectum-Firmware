@@ -123,6 +123,7 @@ static uint8_t subghz_protocol_nero_radio_hamming(uint8_t nibble) {
 }
 
 static uint8_t subghz_protocol_decoder_nero_radio_get_hash_data(void* context);
+uint32_t subghz_protocol_decoder_nero_radio_get_hash_data_long(void* context);
 static SubGhzProtocolStatus subghz_protocol_decoder_nero_radio_serialize(
     void* context,
     FlipperFormat* flipper_format,

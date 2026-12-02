@@ -50,7 +50,7 @@ const SubGhzProtocolDecoder subghz_protocol_hollarm_decoder = {
     .serialize = subghz_protocol_decoder_common_serialize,
     .deserialize = subghz_protocol_decoder_hollarm_deserialize,
     .get_string = subghz_protocol_decoder_hollarm_get_string,
-    .get_hash_data_long = subghz_protocol_decoder_hollarm_get_hash_data,
+    .get_hash_data_long = subghz_protocol_decoder_common_get_hash_data_long,
     .get_string_brief = NULL,
 };
 
@@ -67,11 +67,12 @@ const SubGhzProtocol subghz_protocol_hollarm = {
     .name = SUBGHZ_PROTOCOL_HOLLARM_NAME,
     .type = SubGhzProtocolTypeStatic,
     .flag = SubGhzProtocolFlag_433 | SubGhzProtocolFlag_AM | SubGhzProtocolFlag_Decodable |
-            SubGhzProtocolFlag_Load | SubGhzProtocolFlag_Save | SubGhzProtocolFlag_Send |
-            SubGhzProtocolFlag_Alarms,
+            SubGhzProtocolFlag_Load | SubGhzProtocolFlag_Save | SubGhzProtocolFlag_Send,
 
     .decoder = &subghz_protocol_hollarm_decoder,
     .encoder = &subghz_protocol_hollarm_encoder,
+
+    .filter = SubGhzProtocolFilter_Alarms,
 };
 
 void* subghz_protocol_encoder_hollarm_alloc(SubGhzEnvironment* environment) {

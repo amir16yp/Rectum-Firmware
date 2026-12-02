@@ -52,7 +52,7 @@ const SubGhzProtocolDecoder subghz_protocol_revers_rb2_decoder = {
     .serialize = subghz_protocol_decoder_common_serialize,
     .deserialize = subghz_protocol_decoder_revers_rb2_deserialize,
     .get_string = subghz_protocol_decoder_revers_rb2_get_string,
-    .get_hash_data_long = NULL,
+    .get_hash_data_long = subghz_protocol_decoder_common_get_hash_data_long,
     .get_string_brief = NULL,
 };
 
@@ -69,11 +69,12 @@ const SubGhzProtocol subghz_protocol_revers_rb2 = {
     .name = SUBGHZ_PROTOCOL_REVERSRB2_NAME,
     .type = SubGhzProtocolTypeStatic,
     .flag = SubGhzProtocolFlag_433 | SubGhzProtocolFlag_AM | SubGhzProtocolFlag_Decodable |
-            SubGhzProtocolFlag_Load | SubGhzProtocolFlag_Save | SubGhzProtocolFlag_Send |
-            SubGhzProtocolFlag_ReversRB2,
+            SubGhzProtocolFlag_Load | SubGhzProtocolFlag_Save | SubGhzProtocolFlag_Send,
 
     .decoder = &subghz_protocol_revers_rb2_decoder,
     .encoder = &subghz_protocol_revers_rb2_encoder,
+
+    .filter = SubGhzProtocolFilter_ReversRB2,
 };
 
 void* subghz_protocol_encoder_revers_rb2_alloc(SubGhzEnvironment* environment) {

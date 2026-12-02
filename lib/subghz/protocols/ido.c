@@ -49,7 +49,7 @@ const SubGhzProtocolDecoder subghz_protocol_ido_decoder = {
     .deserialize = subghz_protocol_decoder_ido_deserialize,
     .serialize = subghz_protocol_decoder_common_serialize,
     .get_string = subghz_protocol_decoder_ido_get_string,
-    .get_hash_data_long = subghz_protocol_decoder_ido_get_hash_data,
+    .get_hash_data_long = subghz_protocol_decoder_common_get_hash_data_long,
     .get_string_brief = NULL,
 };
 

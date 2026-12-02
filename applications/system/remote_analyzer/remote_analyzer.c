@@ -3,11 +3,16 @@
 #include "protocols/ra_protocol_items.h"
 
 #include <lib/subghz/protocols/base.h>
+#include <lib/subghz/protocols/common.h>
 #include <lib/subghz/protocols/nero_radio.h>
 #include <furi_hal_power.h>
 #include <string.h>
 
 #define TAG "RemoteAnalyzer"
+
+/* Mirrored from nero_radio.c — Rolling / Rolling long range bit widths. Not on the public SDK. */
+#define RA_NERO_RADIO_DYN_COUNT_BIT  66
+#define RA_NERO_RADIO_NORM_COUNT_BIT 72
 
 /* Vibro and a short chirp. Deliberately not sequence_success, which also drives the LED and
  * the backlight and so would fight the state blink. */
@@ -22,10 +27,28 @@ const NotificationSequence ra_sequence_new_signal = {
     NULL,
 };
 
+/** Prefer a per-signal type when the decoder can vary (Nero Radio); else the protocol's declared type.
+ * Rectum's decoder vtable keeps get_hash_data_long / get_string_brief instead of UL's get_type,
+ * and nero_radio_get_type is not exported on the FAP SDK — mirror its bit-count rule here. */
+static SubGhzProtocolType remote_analyzer_signal_type(SubGhzProtocolDecoderBase* decoder_base) {
+    const SubGhzProtocol* protocol = decoder_base->protocol;
+    if(protocol == NULL) {
+        return SubGhzProtocolTypeUnknown;
+    }
+    if(protocol->name && (strcmp(protocol->name, SUBGHZ_PROTOCOL_NERO_RADIO_NAME) == 0)) {
+        SubGhzProtocolDecoderCommon* common = (SubGhzProtocolDecoderCommon*)decoder_base;
+        if((common->generic.data_count_bit == RA_NERO_RADIO_DYN_COUNT_BIT) ||
+           (common->generic.data_count_bit == RA_NERO_RADIO_NORM_COUNT_BIT)) {
+            return SubGhzProtocolTypeDynamic;
+        }
+    }
+    return protocol->type;
+}
+
 /** Asks the decoder rather than reading the protocol's declared type, so a protocol with more
  * than one frame format is reported per signal. */
 static uint8_t remote_analyzer_signal_kind(SubGhzProtocolDecoderBase* decoder_base) {
-    switch(subghz_protocol_decoder_base_get_type(decoder_base)) {
+    switch(remote_analyzer_signal_type(decoder_base)) {
     case SubGhzProtocolTypeStatic:
         return RaReadViewKindStatic;
     case SubGhzProtocolTypeDynamic:
@@ -45,7 +68,7 @@ static const char* remote_analyzer_support_note(SubGhzProtocolDecoderBase* decod
     /* Nero Radio's rolling formats decode and replay, but their counter is not tracked, so
      * calling them supported outright would overstate it. */
     if((strcmp(protocol->name, SUBGHZ_PROTOCOL_NERO_RADIO_NAME) == 0) &&
-       (subghz_protocol_decoder_base_get_type(decoder_base) == SubGhzProtocolTypeDynamic)) {
+       (remote_analyzer_signal_type(decoder_base) == SubGhzProtocolTypeDynamic)) {
         return "SubGHz: decode/replay\r\nonly, not full rolling";
     }
 

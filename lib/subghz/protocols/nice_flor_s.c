@@ -100,6 +100,7 @@ typedef enum {
 } NiceFlorSDecoderStep;
 
 static uint8_t subghz_protocol_decoder_nice_flor_s_get_hash_data(void* context);
+uint32_t subghz_protocol_decoder_nice_flor_s_get_hash_data_long(void* context);
 
 const SubGhzProtocolDecoder subghz_protocol_nice_flor_s_decoder = {
     .alloc = subghz_protocol_decoder_nice_flor_s_alloc,
@@ -130,10 +131,12 @@ const SubGhzProtocol subghz_protocol_nice_flor_s = {
     .type = SubGhzProtocolTypeDynamic,
     .flag = SubGhzProtocolFlag_433 | SubGhzProtocolFlag_868 | SubGhzProtocolFlag_AM |
             SubGhzProtocolFlag_Decodable | SubGhzProtocolFlag_Load | SubGhzProtocolFlag_Save |
-            SubGhzProtocolFlag_Send | SubGhzProtocolFlag_NiceFlorS,
+            SubGhzProtocolFlag_Send,
 
     .decoder = &subghz_protocol_nice_flor_s_decoder,
     .encoder = &subghz_protocol_nice_flor_s_encoder,
+
+    .filter = SubGhzProtocolFilter_NiceFlorS,
 };
 
 static void subghz_protocol_nice_flor_s_remote_controller(

@@ -55,7 +55,7 @@ const SubGhzProtocolDecoder subghz_protocol_legrand_decoder = {
     .serialize = subghz_protocol_decoder_common_serialize_te,
     .deserialize = subghz_protocol_decoder_legrand_deserialize,
     .get_string = subghz_protocol_decoder_legrand_get_string,
-    .get_hash_data_long = subghz_protocol_decoder_legrand_get_hash_data,
+    .get_hash_data_long = subghz_protocol_decoder_common_get_hash_data_long,
     .get_string_brief = NULL,
 };
 
@@ -72,11 +72,12 @@ const SubGhzProtocol subghz_protocol_legrand = {
     .name = SUBGHZ_PROTOCOL_LEGRAND_NAME,
     .type = SubGhzProtocolTypeStatic,
     .flag = SubGhzProtocolFlag_433 | SubGhzProtocolFlag_AM | SubGhzProtocolFlag_Decodable |
-            SubGhzProtocolFlag_Load | SubGhzProtocolFlag_Save | SubGhzProtocolFlag_Send |
-            SubGhzProtocolFlag_Sensors,
+            SubGhzProtocolFlag_Load | SubGhzProtocolFlag_Save | SubGhzProtocolFlag_Send,
 
     .decoder = &subghz_protocol_legrand_decoder,
     .encoder = &subghz_protocol_legrand_encoder,
+
+    .filter = SubGhzProtocolFilter_Sensors,
 };
 
 void* subghz_protocol_encoder_legrand_alloc(SubGhzEnvironment* environment) {

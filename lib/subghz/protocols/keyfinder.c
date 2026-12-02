@@ -50,7 +50,7 @@ const SubGhzProtocolDecoder subghz_protocol_keyfinder_decoder = {
     .serialize = subghz_protocol_decoder_common_serialize,
     .deserialize = subghz_protocol_decoder_keyfinder_deserialize,
     .get_string = subghz_protocol_decoder_keyfinder_get_string,
-    .get_hash_data_long = NULL,
+    .get_hash_data_long = subghz_protocol_decoder_common_get_hash_data_long,
     .get_string_brief = NULL,
 };
 
@@ -67,11 +67,12 @@ const SubGhzProtocol subghz_protocol_keyfinder = {
     .name = SUBGHZ_PROTOCOL_KEYFINDER_NAME,
     .type = SubGhzProtocolTypeStatic,
     .flag = SubGhzProtocolFlag_433 | SubGhzProtocolFlag_AM | SubGhzProtocolFlag_Decodable |
-            SubGhzProtocolFlag_Load | SubGhzProtocolFlag_Save | SubGhzProtocolFlag_Send |
-            SubGhzProtocolFlag_Sensors,
+            SubGhzProtocolFlag_Load | SubGhzProtocolFlag_Save | SubGhzProtocolFlag_Send,
 
     .decoder = &subghz_protocol_keyfinder_decoder,
     .encoder = &subghz_protocol_keyfinder_encoder,
+
+    .filter = SubGhzProtocolFilter_Sensors,
 };
 
 void* subghz_protocol_encoder_keyfinder_alloc(SubGhzEnvironment* environment) {

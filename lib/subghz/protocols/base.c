@@ -91,10 +91,10 @@ uint32_t subghz_protocol_decoder_base_get_hash_data_long(SubGhzProtocolDecoderBa
     if (!decoder_base->protocol || !decoder_base->protocol->decoder)
         return hash;
 
-    if (decoder_base->protocol->decoder->get_hash_data) {
-        hash = decoder_base->protocol->decoder->get_hash_data(decoder_base);
-    } else if (decoder_base->protocol->decoder->get_hash_data_long) {
+    if (decoder_base->protocol->decoder->get_hash_data_long) {
         hash = decoder_base->protocol->decoder->get_hash_data_long(decoder_base);
+    } else if (decoder_base->protocol->decoder->get_hash_data) {
+        hash = decoder_base->protocol->decoder->get_hash_data(decoder_base);
     }
 
     return hash;

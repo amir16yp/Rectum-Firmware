@@ -58,7 +58,7 @@ const SubGhzProtocolDecoder subghz_protocol_doorbell32_decoder = {
     .serialize = subghz_protocol_decoder_doorbell32_serialize,
     .deserialize = subghz_protocol_decoder_doorbell32_deserialize,
     .get_string = subghz_protocol_decoder_doorbell32_get_string,
-    .get_hash_data_long = NULL,
+    .get_hash_data_long = subghz_protocol_decoder_common_get_hash_data_long,
     .get_string_brief = NULL,
 };
 
@@ -75,11 +75,12 @@ const SubGhzProtocol subghz_protocol_doorbell32 = {
     .name = SUBGHZ_PROTOCOL_DOORBELL32_NAME,
     .type = SubGhzProtocolTypeStatic,
     .flag = SubGhzProtocolFlag_433 | SubGhzProtocolFlag_AM | SubGhzProtocolFlag_Decodable |
-            SubGhzProtocolFlag_Load | SubGhzProtocolFlag_Save | SubGhzProtocolFlag_Send |
-            SubGhzProtocolFlag_Sensors,
+            SubGhzProtocolFlag_Load | SubGhzProtocolFlag_Save | SubGhzProtocolFlag_Send,
 
     .decoder = &subghz_protocol_doorbell32_decoder,
     .encoder = &subghz_protocol_doorbell32_encoder,
+
+    .filter = SubGhzProtocolFilter_Sensors,
 };
 
 void* subghz_protocol_encoder_doorbell32_alloc(SubGhzEnvironment* environment) {

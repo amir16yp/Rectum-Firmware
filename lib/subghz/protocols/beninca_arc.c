@@ -62,7 +62,7 @@ const SubGhzProtocolDecoder subghz_protocol_beninca_arc_decoder = {
     .serialize = subghz_protocol_decoder_common_serialize_data_2,
     .deserialize = subghz_protocol_decoder_beninca_arc_deserialize,
     .get_string = subghz_protocol_decoder_beninca_arc_get_string,
-    .get_hash_data_long = subghz_protocol_decoder_beninca_arc_get_hash_data,
+    .get_hash_data_long = NULL,
     .get_string_brief = NULL,
 };
 
