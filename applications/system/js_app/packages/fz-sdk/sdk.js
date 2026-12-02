@@ -10,7 +10,8 @@ import json5 from "json5";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const cfwSdkName = "@next-flip/fz-sdk-mntm/";
+const rectumSdkName = "@rectum/fz-sdk/";
+const legacyMntmSdkName = "@next-flip/fz-sdk-mntm/";
 const ofwSdkName = "@flipperdevices/fz-sdk/";
 
 async function build(config) {
@@ -21,9 +22,22 @@ async function build(config) {
         format: "cjs",
         bundle: true,
         minify: config.minify,
-        external: [
-            "@next-flip/fz-sdk-mntm/*"
-        ],
+        // Native modules stay external. Pure-JS helpers (flipperhttp) must bundle.
+        external: (mod) => {
+            if (
+                mod === "@rectum/fz-sdk/flipperhttp" ||
+                mod === "@next-flip/fz-sdk-mntm/flipperhttp" ||
+                mod === "@flipperdevices/fz-sdk/flipperhttp" ||
+                mod.endsWith("/flipperhttp")
+            ) {
+                return false;
+            }
+            return (
+                mod.startsWith("@rectum/fz-sdk/") ||
+                mod.startsWith("@next-flip/fz-sdk-mntm/") ||
+                mod.startsWith("@flipperdevices/fz-sdk/")
+            );
+        },
         supported: {
             "array-spread": false,
             "arrow": false,
@@ -77,8 +91,9 @@ async function build(config) {
     let outContents = fs.readFileSync(config.output, "utf8");
     outContents = "let exports = {};\n" + outContents;
 
-    // Transform CFW SDK name to OFW SDK name so all firmwares understand it
-    outContents = outContents.replaceAll(`require("${cfwSdkName}`, `require("${ofwSdkName}`);
+    // Device require() only strips "@flipperdevices/fz-sdk/" — normalize all host package names.
+    outContents = outContents.replaceAll(`require("${rectumSdkName}`, `require("${ofwSdkName}`);
+    outContents = outContents.replaceAll(`require("${legacyMntmSdkName}`, `require("${ofwSdkName}`);
 
     if (config.enforceSdkVersion) {
         const version = json5.parse(fs.readFileSync(path.join(__dirname, "package.json"), "utf8")).version;
@@ -112,11 +127,11 @@ async function upload(config) {
 
     let portPath = flippers[0].path;
     if (flippers.length > 1) {
-        port = (await prompts([{
+        portPath = (await prompts([{
             type: "select",
             name: "port",
             message: "Select Flipper to run the app on",
-            choices: flippers.map(x => ({ title: x.serialNumber.replace("flip_", ""), value: x.path })),
+            choices: flippers.map(x => ({ title: x.name, value: x.path })),
         }])).port;
     }
 

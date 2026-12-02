@@ -11,9 +11,6 @@ importers:
       esbuild:
         specifier: ^0.24.0
         version: 0.24.0
-      esbuild-plugin-tsc:
-        specifier: ^0.4.0
-        version: 0.4.0(typescript@5.6.3)
       json5:
         specifier: ^2.2.3
         version: 2.2.3
@@ -23,12 +20,16 @@ importers:
       serialport:
         specifier: ^12.0.0
         version: 12.0.0
+    devDependencies:
       typedoc:
         specifier: ^0.26.10
         version: 0.26.10(typescript@5.6.3)
       typedoc-material-theme:
         specifier: ^1.1.0
         version: 1.1.0(typedoc@0.26.10(typescript@5.6.3))
+      typescript:
+        specifier: ^5.6.3
+        version: 5.6.3
 
 packages:
 
@@ -311,11 +312,6 @@ packages:
     resolution: {integrity: sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==}
     engines: {node: '>=0.12'}
 
-  esbuild-plugin-tsc@0.4.0:
-    resolution: {integrity: sha512-q9gWIovt1nkwchMLc2zhyksaiHOv3kDK4b0AUol8lkMCRhJ1zavgfb2fad6BKp7FT9rh/OHmEBXVjczLoi/0yw==}
-    peerDependencies:
-      typescript: ^4.0.0 || ^5.0.0
-
   esbuild@0.24.0:
     resolution: {integrity: sha512-FuLPevChGDshgSicjisSooU0cemp/sGXR841D5LHMB7mTVOmsEHcAxaH3irL53+8YDIeVNQEySh4DaYU/iuPqQ==}
     engines: {node: '>=18'}
@@ -416,10 +412,6 @@ packages:
 
   stringify-entities@4.0.4:
     resolution: {integrity: sha512-IwfBptatlO+QCJUo19AqvrPNqlVMpW9YEL2LIVY+Rpv2qsjCGxaDLNRgeGsQWJhfItebuJhsGSLjaBbNSQ+ieg==}
-
-  strip-comments@2.0.1:
-    resolution: {integrity: sha512-ZprKx+bBLXv067WTCALv8SSz5l2+XhpYCsVtSqlMnkAXMWDq+/ekVbl1ghqP9rUHTzv6sm/DwCOiYutU/yp1fw==}
-    engines: {node: '>=10'}
 
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
@@ -671,11 +663,6 @@ snapshots:
 
   entities@4.5.0: {}
 
-  esbuild-plugin-tsc@0.4.0(typescript@5.6.3):
-    dependencies:
-      strip-comments: 2.0.1
-      typescript: 5.6.3
-
   esbuild@0.24.0:
     optionalDependencies:
       '@esbuild/aix-ppc64': 0.24.0
@@ -834,8 +821,6 @@ snapshots:
     dependencies:
       character-entities-html4: 2.1.0
       character-entities-legacy: 3.0.0
-
-  strip-comments@2.0.1: {}
 
   trim-lines@3.0.1: {}
 

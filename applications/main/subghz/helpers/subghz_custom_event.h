@@ -25,6 +25,7 @@ typedef enum {
     SubGhzCustomEventSceneShowOnlyRX,
     SubGhzCustomEventSceneAnalyzerLock,
     SubGhzCustomEventSceneAnalyzerUnlock,
+    SubGhzCustomEventSceneFeaturePluginMissing,
     SubGhzCustomEventSceneSettingRepeater,
     SubGhzCustomEventSceneSettingRemoveDuplicates,
     SubGhzCustomEventSceneSettingLock,
@@ -69,6 +70,8 @@ typedef enum {
 
     SubGhzCustomEventViewRepeaterStart,
     SubGhzCustomEventViewRepeaterStop,
+
+    SubGhzCustomEventNumberInputDone,
 
     SubGhzCustomEventByteInputDone,
 } SubGhzCustomEvent;
@@ -176,6 +179,20 @@ typedef enum {
     SetTypeProteco,
     SetTypeBelKorn,
     SetTypePrastel,
+
+    SetTypeHomeGate_433_92,
+    SetTypeFaacFix_433_92,
+    SetTypeKEY_433_92,
+    SetTypePhantomHiland_433_92,
+    SetTypeSuperrollo_433_92,
+    SetTypeGeniusSLH_433,
+    SetTypeGeniusSLH_868,
+    SetTypeNordIce_433_92,
+    SetTypeErreka868,
+    SetTypeAlutechAT4L_433_92,
+    SetTypeNiceOCode_433_92,
+    SetTypeNiceOCodeOne_433_92,
+    SetTypeNiceOCodeCert_433_92,
 
     SetTypeMAX,
 } SetType;

@@ -1,19 +1,55 @@
 {
     "$schema": "https://typedoc.org/schema.json",
-    "name": "Flipper Zero JS API",
+    "name": "Rectum Firmware JS API",
     "excludePrivate": true,
     "entryPointStrategy": "expand",
     "entryPoints": [
-        ".",
+        "global.d.ts",
+        "badusb",
+        "blebeacon",
+        "event_loop",
+        "flipper",
+        "flipperhttp",
+        "gpio",
+        "gui",
+        "i2c",
+        "infrared",
+        "math",
+        "notification",
+        "serial",
+        "spi",
+        "storage",
+        "subghz",
+        "tests",
+        "usbdisk",
+        "vgm"
     ],
     "exclude": [
-        "node_modules"
+        "node_modules/**",
+        "docs/**",
+        "sdk.js"
     ],
+    "tsconfig": "./tsconfig.json",
     "cleanOutputDir": true,
     "out": "./docs",
     "plugin": [
-        "typedoc-material-theme",
+        "typedoc-material-theme"
     ],
     "readme": "./docs_readme.md",
-    "themeColor": "#ff8200",
+    "themeColor": "#c45c26",
+    "blockTags": [
+        "@param",
+        "@returns",
+        "@throws",
+        "@example",
+        "@deprecated",
+        "@see",
+        "@since",
+        "@version",
+        "@brief",
+        "@note",
+        "@warning",
+        "@module",
+        "@ignore"
+    ]
 }

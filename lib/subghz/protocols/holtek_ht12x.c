@@ -5,6 +5,7 @@
 #include "../blocks/encoder.h"
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
+#include "common.h"
 
 /*
  * Help
@@ -15,9 +16,9 @@
 #define TAG "SubGhzProtocolHoltekHt12x"
 
 #define DIP_PATTERN "%c%c%c%c%c%c%c%c"
-#define CNT_TO_DIP(dip)                                                                            \
-    (dip & 0x0080 ? '0' : '1'), (dip & 0x0040 ? '0' : '1'), (dip & 0x0020 ? '0' : '1'),            \
-        (dip & 0x0010 ? '0' : '1'), (dip & 0x0008 ? '0' : '1'), (dip & 0x0004 ? '0' : '1'),        \
+#define CNT_TO_DIP(dip)                                                                     \
+    (dip & 0x0080 ? '0' : '1'), (dip & 0x0040 ? '0' : '1'), (dip & 0x0020 ? '0' : '1'),     \
+        (dip & 0x0010 ? '0' : '1'), (dip & 0x0008 ? '0' : '1'), (dip & 0x0004 ? '0' : '1'), \
         (dip & 0x0002 ? '0' : '1'), (dip & 0x0001 ? '0' : '1')
 
 static const SubGhzBlockConst subghz_protocol_holtek_th12x_const = {
@@ -36,6 +37,7 @@ struct SubGhzProtocolDecoderHoltek_HT12X {
     uint32_t te;
     uint32_t last_data;
 };
+SUBGHZ_ASSERT_DECODER_TE_LAYOUT(SubGhzProtocolDecoderHoltek_HT12X);
 
 struct SubGhzProtocolEncoderHoltek_HT12X {
     SubGhzProtocolEncoderBase base;
@@ -45,6 +47,7 @@ struct SubGhzProtocolEncoderHoltek_HT12X {
 
     uint32_t te;
 };
+SUBGHZ_ASSERT_ENCODER_GENERIC_LAYOUT(SubGhzProtocolEncoderHoltek_HT12X);
 
 typedef enum {
     Holtek_HT12XDecoderStepReset = 0,
@@ -53,28 +56,30 @@ typedef enum {
     Holtek_HT12XDecoderStepCheckDuration,
 } Holtek_HT12XDecoderStep;
 
+static void subghz_protocol_decoder_holtek_th12x_reset(void* context);
+
 const SubGhzProtocolDecoder subghz_protocol_holtek_th12x_decoder = {
     .alloc = subghz_protocol_decoder_holtek_th12x_alloc,
-    .free = subghz_protocol_decoder_holtek_th12x_free,
+    .free = subghz_protocol_decoder_common_free,
 
     .feed = subghz_protocol_decoder_holtek_th12x_feed,
     .reset = subghz_protocol_decoder_holtek_th12x_reset,
 
-    .get_hash_data = NULL,
-    .get_hash_data_long = subghz_protocol_decoder_holtek_th12x_get_hash_data,
-    .serialize = subghz_protocol_decoder_holtek_th12x_serialize,
+    .get_hash_data = subghz_protocol_decoder_common_get_hash_data,
+    .serialize = subghz_protocol_decoder_common_serialize_te,
     .deserialize = subghz_protocol_decoder_holtek_th12x_deserialize,
     .get_string = subghz_protocol_decoder_holtek_th12x_get_string,
+    .get_hash_data_long = subghz_protocol_decoder_holtek_th12x_get_hash_data,
     .get_string_brief = NULL,
 };
 
 const SubGhzProtocolEncoder subghz_protocol_holtek_th12x_encoder = {
     .alloc = subghz_protocol_encoder_holtek_th12x_alloc,
-    .free = subghz_protocol_encoder_holtek_th12x_free,
+    .free = subghz_protocol_encoder_common_free,
 
     .deserialize = subghz_protocol_encoder_holtek_th12x_deserialize,
-    .stop = subghz_protocol_encoder_holtek_th12x_stop,
-    .yield = subghz_protocol_encoder_holtek_th12x_yield,
+    .stop = subghz_protocol_encoder_common_stop,
+    .yield = subghz_protocol_encoder_common_yield,
 };
 
 const SubGhzProtocol subghz_protocol_holtek_th12x = {
@@ -88,27 +93,10 @@ const SubGhzProtocol subghz_protocol_holtek_th12x = {
     .encoder = &subghz_protocol_holtek_th12x_encoder,
 };
 
-void *subghz_protocol_encoder_holtek_th12x_alloc(SubGhzEnvironment *environment)
-{
+void* subghz_protocol_encoder_holtek_th12x_alloc(SubGhzEnvironment* environment) {
     UNUSED(environment);
-    SubGhzProtocolEncoderHoltek_HT12X *instance = malloc(sizeof(SubGhzProtocolEncoderHoltek_HT12X));
-
-    instance->base.protocol = &subghz_protocol_holtek_th12x;
-    instance->generic.protocol_name = instance->base.protocol->name;
-
-    instance->encoder.repeat = 3;
-    instance->encoder.size_upload = 128;
-    instance->encoder.upload = malloc(instance->encoder.size_upload * sizeof(LevelDuration));
-    instance->encoder.is_running = false;
-    return instance;
-}
-
-void subghz_protocol_encoder_holtek_th12x_free(void *context)
-{
-    furi_assert(context);
-    SubGhzProtocolEncoderHoltek_HT12X *instance = context;
-    free(instance->encoder.upload);
-    free(instance);
+    return subghz_protocol_encoder_common_alloc(
+        sizeof(SubGhzProtocolEncoderHoltek_HT12X), &subghz_protocol_holtek_th12x, 3, 128);
 }
 
 /**
@@ -117,32 +105,31 @@ void subghz_protocol_encoder_holtek_th12x_free(void *context)
  * @return true On success
  */
 static bool
-subghz_protocol_encoder_holtek_th12x_get_upload(SubGhzProtocolEncoderHoltek_HT12X *instance)
-{
+    subghz_protocol_encoder_holtek_th12x_get_upload(SubGhzProtocolEncoderHoltek_HT12X* instance) {
     furi_assert(instance);
 
     size_t index = 0;
     size_t size_upload = (instance->generic.data_count_bit * 2) + 2;
-    if (size_upload > instance->encoder.size_upload) {
+    if(size_upload > instance->encoder.size_upload) {
         FURI_LOG_E(TAG, "Size upload exceeds allocated encoder buffer.");
         return false;
     } else {
         instance->encoder.size_upload = size_upload;
     }
 
-    // Send header
+    //Send header
     instance->encoder.upload[index++] = level_duration_make(false, (uint32_t)instance->te * 36);
-    // Send start bit
+    //Send start bit
     instance->encoder.upload[index++] = level_duration_make(true, (uint32_t)instance->te);
-    // Send key data
-    for (uint8_t i = instance->generic.data_count_bit; i > 0; i--) {
-        if (bit_read(instance->generic.data, i - 1)) {
-            // send bit 1
+    //Send key data
+    for(uint8_t i = instance->generic.data_count_bit; i > 0; i--) {
+        if(bit_read(instance->generic.data, i - 1)) {
+            //send bit 1
             instance->encoder.upload[index++] =
                 level_duration_make(false, (uint32_t)instance->te * 2);
             instance->encoder.upload[index++] = level_duration_make(true, (uint32_t)instance->te);
         } else {
-            // send bit 0
+            //send bit 0
             instance->encoder.upload[index++] = level_duration_make(false, (uint32_t)instance->te);
             instance->encoder.upload[index++] =
                 level_duration_make(true, (uint32_t)instance->te * 2);
@@ -151,111 +138,74 @@ subghz_protocol_encoder_holtek_th12x_get_upload(SubGhzProtocolEncoderHoltek_HT12
     return true;
 }
 
-SubGhzProtocolStatus subghz_protocol_encoder_holtek_th12x_deserialize(void *context,
-                                                                      FlipperFormat *flipper_format)
-{
+SubGhzProtocolStatus
+    subghz_protocol_encoder_holtek_th12x_deserialize(void* context, FlipperFormat* flipper_format) {
     furi_assert(context);
-    SubGhzProtocolEncoderHoltek_HT12X *instance = context;
+    SubGhzProtocolEncoderHoltek_HT12X* instance = context;
     SubGhzProtocolStatus ret = SubGhzProtocolStatusError;
     do {
         ret = subghz_block_generic_deserialize_check_count_bit(
-            &instance->generic, flipper_format,
+            &instance->generic,
+            flipper_format,
             subghz_protocol_holtek_th12x_const.min_count_bit_for_found);
-        if (ret != SubGhzProtocolStatusOk) {
+        if(ret != SubGhzProtocolStatusOk) {
             break;
         }
-        if (!flipper_format_rewind(flipper_format)) {
+        if(!flipper_format_rewind(flipper_format)) {
             FURI_LOG_E(TAG, "Rewind error");
             ret = SubGhzProtocolStatusErrorParserOthers;
             break;
         }
-        if (!flipper_format_read_uint32(flipper_format, "TE", (uint32_t *)&instance->te, 1)) {
+        if(!flipper_format_read_uint32(flipper_format, "TE", (uint32_t*)&instance->te, 1)) {
             FURI_LOG_E(TAG, "Missing TE");
             ret = SubGhzProtocolStatusErrorParserTe;
             break;
         }
         // Optional value
-        flipper_format_read_uint32(flipper_format, "Repeat", (uint32_t *)&instance->encoder.repeat,
-                                   1);
+        flipper_format_read_uint32(
+            flipper_format, "Repeat", (uint32_t*)&instance->encoder.repeat, 1);
 
-        if (!subghz_protocol_encoder_holtek_th12x_get_upload(instance)) {
+        if(!subghz_protocol_encoder_holtek_th12x_get_upload(instance)) {
             ret = SubGhzProtocolStatusErrorEncoderGetUpload;
             break;
         }
         instance->encoder.is_running = true;
-    } while (false);
+    } while(false);
 
     return ret;
 }
 
-void subghz_protocol_encoder_holtek_th12x_stop(void *context)
-{
-    SubGhzProtocolEncoderHoltek_HT12X *instance = context;
-    instance->encoder.is_running = false;
-}
-
-LevelDuration subghz_protocol_encoder_holtek_th12x_yield(void *context)
-{
-    SubGhzProtocolEncoderHoltek_HT12X *instance = context;
-
-    if (instance->encoder.repeat == 0 || !instance->encoder.is_running) {
-        instance->encoder.is_running = false;
-        return level_duration_reset();
-    }
-
-    LevelDuration ret = instance->encoder.upload[instance->encoder.front];
-
-    if (++instance->encoder.front == instance->encoder.size_upload) {
-        if (!subghz_block_generic_global.endless_tx)
-            instance->encoder.repeat--;
-        instance->encoder.front = 0;
-    }
-
-    return ret;
-}
-
-void *subghz_protocol_decoder_holtek_th12x_alloc(SubGhzEnvironment *environment)
-{
+void* subghz_protocol_decoder_holtek_th12x_alloc(SubGhzEnvironment* environment) {
     UNUSED(environment);
-    SubGhzProtocolDecoderHoltek_HT12X *instance = malloc(sizeof(SubGhzProtocolDecoderHoltek_HT12X));
-    instance->base.protocol = &subghz_protocol_holtek_th12x;
-    instance->generic.protocol_name = instance->base.protocol->name;
-    return instance;
+    return subghz_protocol_decoder_common_alloc(
+        sizeof(SubGhzProtocolDecoderHoltek_HT12X), &subghz_protocol_holtek_th12x);
 }
 
-void subghz_protocol_decoder_holtek_th12x_free(void *context)
-{
+static void subghz_protocol_decoder_holtek_th12x_reset(void* context) {
     furi_assert(context);
-    SubGhzProtocolDecoderHoltek_HT12X *instance = context;
-    free(instance);
-}
-
-void subghz_protocol_decoder_holtek_th12x_reset(void *context)
-{
-    furi_assert(context);
-    SubGhzProtocolDecoderHoltek_HT12X *instance = context;
+    SubGhzProtocolDecoderHoltek_HT12X* instance = context;
     instance->decoder.parser_step = Holtek_HT12XDecoderStepReset;
+    instance->last_data = 0;
 }
 
-void subghz_protocol_decoder_holtek_th12x_feed(void *context, bool level, uint32_t duration)
-{
+void subghz_protocol_decoder_holtek_th12x_feed(void* context, bool level, uint32_t duration) {
     furi_assert(context);
-    SubGhzProtocolDecoderHoltek_HT12X *instance = context;
+    SubGhzProtocolDecoderHoltek_HT12X* instance = context;
 
-    switch (instance->decoder.parser_step) {
+    switch(instance->decoder.parser_step) {
     case Holtek_HT12XDecoderStepReset:
-        if ((!level) && (DURATION_DIFF(duration, subghz_protocol_holtek_th12x_const.te_short * 28) <
-                         subghz_protocol_holtek_th12x_const.te_delta * 20)) {
+        if((!level) && (DURATION_DIFF(duration, subghz_protocol_holtek_th12x_const.te_short * 28) <
+                        subghz_protocol_holtek_th12x_const.te_delta * 20)) {
             // 18720 us old max value
             // 12960 us corrected max value
-            // Found Preambula
+            //Found Preambula
             instance->decoder.parser_step = Holtek_HT12XDecoderStepFoundStartBit;
         }
         break;
     case Holtek_HT12XDecoderStepFoundStartBit:
-        if ((level) && (DURATION_DIFF(duration, subghz_protocol_holtek_th12x_const.te_short) <
-                        subghz_protocol_holtek_th12x_const.te_delta)) {
-            // Found StartBit
+        if((level) && (DURATION_DIFF(duration, subghz_protocol_holtek_th12x_const.te_short) <
+                       subghz_protocol_holtek_th12x_const.te_delta)) {
+            //Found StartBit
             instance->decoder.parser_step = Holtek_HT12XDecoderStepSaveDuration;
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;
@@ -265,20 +215,20 @@ void subghz_protocol_decoder_holtek_th12x_feed(void *context, bool level, uint32
         }
         break;
     case Holtek_HT12XDecoderStepSaveDuration:
-        // save duration
-        if (!level) {
-            if (duration >= ((uint32_t)subghz_protocol_holtek_th12x_const.te_short * 10 +
-                             subghz_protocol_holtek_th12x_const.te_delta)) {
-                if (instance->decoder.decode_count_bit ==
-                    subghz_protocol_holtek_th12x_const.min_count_bit_for_found) {
-                    if ((instance->last_data == instance->decoder.decode_data) &&
-                        instance->last_data) {
+        //save duration
+        if(!level) {
+            if(duration >= ((uint32_t)subghz_protocol_holtek_th12x_const.te_short * 10 +
+                            subghz_protocol_holtek_th12x_const.te_delta)) {
+                if(instance->decoder.decode_count_bit ==
+                   subghz_protocol_holtek_th12x_const.min_count_bit_for_found) {
+                    if((instance->last_data == instance->decoder.decode_data) &&
+                       instance->last_data) {
                         instance->te /= (instance->decoder.decode_count_bit * 3 + 1);
 
                         instance->generic.data = instance->decoder.decode_data;
                         instance->generic.data_count_bit = instance->decoder.decode_count_bit;
 
-                        if (instance->base.callback)
+                        if(instance->base.callback)
                             instance->base.callback(&instance->base, instance->base.context);
                     }
                     instance->last_data = instance->decoder.decode_data;
@@ -298,20 +248,21 @@ void subghz_protocol_decoder_holtek_th12x_feed(void *context, bool level, uint32
         }
         break;
     case Holtek_HT12XDecoderStepCheckDuration:
-        if (level) {
+        if(level) {
             instance->te += duration;
-            if ((DURATION_DIFF(instance->decoder.te_last,
-                               subghz_protocol_holtek_th12x_const.te_long) <
-                 subghz_protocol_holtek_th12x_const.te_delta * 2) &&
-                (DURATION_DIFF(duration, subghz_protocol_holtek_th12x_const.te_short) <
-                 subghz_protocol_holtek_th12x_const.te_delta)) {
+            if((DURATION_DIFF(
+                    instance->decoder.te_last, subghz_protocol_holtek_th12x_const.te_long) <
+                subghz_protocol_holtek_th12x_const.te_delta * 2) &&
+               (DURATION_DIFF(duration, subghz_protocol_holtek_th12x_const.te_short) <
+                subghz_protocol_holtek_th12x_const.te_delta)) {
                 subghz_protocol_blocks_add_bit(&instance->decoder, 1);
                 instance->decoder.parser_step = Holtek_HT12XDecoderStepSaveDuration;
-            } else if ((DURATION_DIFF(instance->decoder.te_last,
-                                      subghz_protocol_holtek_th12x_const.te_short) <
-                        subghz_protocol_holtek_th12x_const.te_delta) &&
-                       (DURATION_DIFF(duration, subghz_protocol_holtek_th12x_const.te_long) <
-                        subghz_protocol_holtek_th12x_const.te_delta * 2)) {
+            } else if(
+                (DURATION_DIFF(
+                     instance->decoder.te_last, subghz_protocol_holtek_th12x_const.te_short) <
+                 subghz_protocol_holtek_th12x_const.te_delta) &&
+                (DURATION_DIFF(duration, subghz_protocol_holtek_th12x_const.te_long) <
+                 subghz_protocol_holtek_th12x_const.te_delta * 2)) {
                 subghz_protocol_blocks_add_bit(&instance->decoder, 0);
                 instance->decoder.parser_step = Holtek_HT12XDecoderStepSaveDuration;
             } else {
@@ -324,79 +275,34 @@ void subghz_protocol_decoder_holtek_th12x_feed(void *context, bool level, uint32
     }
 }
 
-/**
+/** 
  * Analysis of received data
  * @param instance Pointer to a SubGhzBlockGeneric* instance
  */
-static void subghz_protocol_holtek_th12x_check_remote_controller(SubGhzBlockGeneric *instance)
-{
+static void subghz_protocol_holtek_th12x_check_remote_controller(SubGhzBlockGeneric* instance) {
     instance->btn = instance->data & 0x0F;
     instance->cnt = (instance->data >> 4) & 0xFF;
 }
 
-uint32_t subghz_protocol_decoder_holtek_th12x_get_hash_data(void *context)
-{
-    furi_assert(context);
-    SubGhzProtocolDecoderHoltek_HT12X *instance = context;
-    return subghz_protocol_blocks_get_hash_data_long(&instance->decoder,
-                                                     (instance->decoder.decode_count_bit / 8) + 1);
+SubGhzProtocolStatus
+    subghz_protocol_decoder_holtek_th12x_deserialize(void* context, FlipperFormat* flipper_format) {
+    return subghz_protocol_decoder_common_deserialize_te(
+        context, flipper_format, subghz_protocol_holtek_th12x_const.min_count_bit_for_found);
 }
 
-SubGhzProtocolStatus subghz_protocol_decoder_holtek_th12x_serialize(void *context,
-                                                                    FlipperFormat *flipper_format,
-                                                                    SubGhzRadioPreset *preset)
-{
-    furi_assert(context);
-    SubGhzProtocolDecoderHoltek_HT12X *instance = context;
-    SubGhzProtocolStatus ret =
-        subghz_block_generic_serialize(&instance->generic, flipper_format, preset);
-    if ((ret == SubGhzProtocolStatusOk) &&
-        !flipper_format_write_uint32(flipper_format, "TE", &instance->te, 1)) {
-        FURI_LOG_E(TAG, "Unable to add TE");
-        ret = SubGhzProtocolStatusErrorParserTe;
-    }
-    return ret;
+static void subghz_protocol_holtek_th12x_event_serialize(uint8_t event, FuriString* output) {
+    furi_string_cat_printf(
+        output,
+        "%s%s%s%s\r\n",
+        (((event >> 3) & 0x1) == 0x0 ? "B1 " : ""),
+        (((event >> 2) & 0x1) == 0x0 ? "B2 " : ""),
+        (((event >> 1) & 0x1) == 0x0 ? "B3 " : ""),
+        (((event >> 0) & 0x1) == 0x0 ? "B4 " : ""));
 }
 
-SubGhzProtocolStatus subghz_protocol_decoder_holtek_th12x_deserialize(void *context,
-                                                                      FlipperFormat *flipper_format)
-{
+void subghz_protocol_decoder_holtek_th12x_get_string(void* context, FuriString* output) {
     furi_assert(context);
-    SubGhzProtocolDecoderHoltek_HT12X *instance = context;
-    SubGhzProtocolStatus ret = SubGhzProtocolStatusError;
-    do {
-        ret = subghz_block_generic_deserialize_check_count_bit(
-            &instance->generic, flipper_format,
-            subghz_protocol_holtek_th12x_const.min_count_bit_for_found);
-        if (ret != SubGhzProtocolStatusOk) {
-            break;
-        }
-        if (!flipper_format_rewind(flipper_format)) {
-            FURI_LOG_E(TAG, "Rewind error");
-            ret = SubGhzProtocolStatusErrorParserOthers;
-            break;
-        }
-        if (!flipper_format_read_uint32(flipper_format, "TE", (uint32_t *)&instance->te, 1)) {
-            FURI_LOG_E(TAG, "Missing TE");
-            ret = SubGhzProtocolStatusErrorParserTe;
-            break;
-        }
-    } while (false);
-    return ret;
-}
-
-static void subghz_protocol_holtek_th12x_event_serialize(uint8_t event, FuriString *output)
-{
-    furi_string_cat_printf(output, "%s%s%s%s\r\n", (((event >> 3) & 0x1) == 0x0 ? "B1 " : ""),
-                           (((event >> 2) & 0x1) == 0x0 ? "B2 " : ""),
-                           (((event >> 1) & 0x1) == 0x0 ? "B3 " : ""),
-                           (((event >> 0) & 0x1) == 0x0 ? "B4 " : ""));
-}
-
-void subghz_protocol_decoder_holtek_th12x_get_string(void *context, FuriString *output)
-{
-    furi_assert(context);
-    SubGhzProtocolDecoderHoltek_HT12X *instance = context;
+    SubGhzProtocolDecoderHoltek_HT12X* instance = context;
     subghz_protocol_holtek_th12x_check_remote_controller(&instance->generic);
 
     // push protocol data to global variable
@@ -405,15 +311,19 @@ void subghz_protocol_decoder_holtek_th12x_get_string(void *context, FuriString *
     subghz_block_generic_global.btn_length_bit = 4;
     //
 
-    furi_string_cat_printf(output,
-                           "%s %db\r\n"
-                           "Key:0x%03lX\r\n"
-                           "Btn: ",
-                           instance->generic.protocol_name, instance->generic.data_count_bit,
-                           (uint32_t)(instance->generic.data & 0xFFF));
+    furi_string_cat_printf(
+        output,
+        "%s %db\r\n"
+        "Key:0x%03lX\r\n"
+        "Btn: ",
+        instance->generic.protocol_name,
+        instance->generic.data_count_bit,
+        (uint32_t)(instance->generic.data & 0xFFF));
     subghz_protocol_holtek_th12x_event_serialize(instance->generic.btn, output);
-    furi_string_cat_printf(output,
-                           "DIP:" DIP_PATTERN "\r\n"
-                           "Te:%luus\r\n",
-                           CNT_TO_DIP(instance->generic.cnt), instance->te);
+    furi_string_cat_printf(
+        output,
+        "DIP:" DIP_PATTERN "\r\n"
+        "Te:%luus\r\n",
+        CNT_TO_DIP(instance->generic.cnt),
+        instance->te);
 }

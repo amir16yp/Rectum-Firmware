@@ -1,16 +1,14 @@
 # About the JavaScript engine {#js_about_js_engine}
 
-> Developing applications for Flipper Zero is now much more accessible with the introduction of JavaScript support.
+Rectum Firmware embeds a JavaScript runtime so you can ship Flipper apps as scripts on the SD card — no C toolchain required for many tasks.
 
-Previously, building an app for Flipper Zero required C/C++ skills, setting up a development environment, and studying the code of existing applications and documentation. While embedded developers are very familiar with all of this, we wanted to make it easier for people from all backgrounds to create apps for Flipper Zero.
+The engine is a patched [mJS](https://github.com/cesanta/mjs) build (microcontroller-oriented: small flash/RAM footprint) with Flipper-specific extensions such as compact binary arrays (`ArrayBuffer` / typed arrays) and a large set of native modules (GUI, GPIO, storage, Sub-GHz, infrared, …).
 
-Flipper firmware now includes a built-in scripting engine that runs JavaScript, one of the most widely used programming languages. You can create script files, share them with others, and launch them directly from the **Apps/Scripts** menu on your Flipper Zero — no need for compiling on a PC.
+> [!important]
+> This is **not** browser JavaScript. Unsupported syntax (arrows, classes, async/await, real closures, most of the ES standard library) will fail on-device. Read the [language dialect guide](#js_language) before writing non-trivial scripts.
 
-JavaScript support is based on the [mJS scripting engine](https://github.com/cesanta/mjs). Originally designed for microcontrollers, mJS makes efficient use of system resources, requiring less than 50k of flash space and 2k of RAM. We've kept the core features of mJS and also added some useful improvements, such as support for compact binary arrays.
+Scripts live under `/ext/apps/Scripts/` and run from **Apps → Scripts** or via CLI (`js /ext/apps/Scripts/foo.js`). For iterative development, use the [`@rectum/fz-sdk`](../applications/system/js_app/packages/fz-sdk) TypeScript toolchain.
 
-> [!note]
-> mJS has some limitations compared to JavaScript engines built into modern browsers. For details on capabilities and limitations, refer to the [mJS documentation on GitHub](https://github.com/cesanta/mjs).
+On Rectum, `require("flipper").firmwareVendor` is `"rectum"` and the JS SDK version is **1.0**. Prefer `doesSdkSupport([...])` over vendor-string checks when gating APIs.
 
-JavaScript apps can interact with Flipper Zero's resources, including its GUI, buttons, USB-HID device, GPIO, UART interfaces, and more. Let's go through the steps to create your first JavaScript app for Flipper Zero.
-
-**Next step:** [Your first JavaScript app](#js_your_first_js_app)
+**Next step:** [Language (mJS dialect)](#js_language) → [Your first JavaScript app](#js_your_first_js_app)

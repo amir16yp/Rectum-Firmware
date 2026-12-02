@@ -6,16 +6,17 @@
         "noLib": true,
         "target": "ES2015",
         "types": [],
+        "skipLibCheck": true
     },
     "files": [
-        "./node_modules/@next-flip/fz-sdk-mntm/global.d.ts",
+        "./node_modules/@rectum/fz-sdk/global.d.ts"
     ],
     "include": [
         "./**/*.ts",
-        "./**/*.js",
+        "./**/*.js"
     ],
     "exclude": [
         "./node_modules/**/*",
-        "dist/**/*",
-    ],
+        "dist/**/*"
+    ]
 }

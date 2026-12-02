@@ -9,6 +9,17 @@
 #include <lib/subghz/protocols/raw.h>
 #include <lib/subghz/devices/devices.h>
 
+#define SUBGHZ_TX_BLOCK_OVERHEAD          8
+#define SUBGHZ_TX_MIN_FREE_BLOCK_DEFAULT 4608
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+size_t subghz_txrx_tx_block_need(const char *protocol);
+bool subghz_txrx_tx_block_reserve(size_t need);
+size_t subghz_txrx_tx_block_size(void);
+
 typedef struct SubGhzTxRx SubGhzTxRx;
 
 typedef void (*SubGhzTxRxNeedSaveCallback)(void *context);
@@ -17,6 +28,7 @@ typedef enum {
     SubGhzTxRxStartTxStateOk,
     SubGhzTxRxStartTxStateErrorOnlyRx,
     SubGhzTxRxStartTxStateErrorParserOthers,
+    SubGhzTxRxStartTxStateErrorNoMemory,
 } SubGhzTxRxStartTxState;
 
 /**
@@ -389,3 +401,7 @@ void subghz_txrx_set_default_preset(SubGhzTxRx *instance, uint32_t frequency);
  */
 const char *subghz_txrx_set_preset_internal(SubGhzTxRx *instance, uint32_t frequency, uint8_t index,
                                             uint8_t tx_power);
+
+#ifdef __cplusplus
+}
+#endif

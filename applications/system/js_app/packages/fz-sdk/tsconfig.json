@@ -3,11 +3,14 @@
         "checkJs": true,
         "module": "CommonJS",
         "noLib": true,
+        "skipLibCheck": true,
+        "types": []
     },
     "include": [
         "./**/*.d.ts"
     ],
     "exclude": [
         "node_modules",
+        "docs"
     ]
 }

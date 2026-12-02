@@ -25,6 +25,8 @@ struct ViewDispatcher {
 
     View *current_view;
 
+    struct Loading *loading;
+
     View *ongoing_input_view;
     uint8_t ongoing_input;
 

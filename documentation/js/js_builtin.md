@@ -1,5 +1,7 @@
 # Built-in methods {#js_builtin}
 
+These symbols are available without `require`. They are part of the mJS host environment described in the [language guide](#js_language).
+
 ## require()
 Load a module plugin.
 

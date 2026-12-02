@@ -79,6 +79,8 @@ const SubGhzProtocolDecoder subghz_protocol_belkorn_decoder = {
     .serialize = subghz_protocol_decoder_common_serialize_data_2,
     .deserialize = subghz_protocol_decoder_belkorn_deserialize,
     .get_string = subghz_protocol_decoder_belkorn_get_string,
+    .get_hash_data_long = NULL,
+    .get_string_brief = NULL,
 };
 
 const SubGhzProtocolEncoder subghz_protocol_belkorn_encoder = {

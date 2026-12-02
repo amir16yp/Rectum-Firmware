@@ -178,6 +178,9 @@ void view_dispatcher_remove_view(ViewDispatcher *view_dispatcher, uint32_t view_
  */
 void view_dispatcher_switch_to_view(ViewDispatcher *view_dispatcher, uint32_t view_id);
 
+/** Show the built-in loading animation until the app switches to its own view. */
+void view_dispatcher_show_loading(ViewDispatcher *view_dispatcher);
+
 /** Send ViewPort of this ViewDispatcher instance to front
  *
  * @param      view_dispatcher  ViewDispatcher instance

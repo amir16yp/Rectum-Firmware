@@ -1,25 +1,39 @@
 {
-  "name": "@next-flip/create-fz-app-mntm",
-  "version": "0.1.2",
-  "description": "Template package for JS apps for Flipper Zero using Momentum Custom Firmware JS SDK",
-  "bin": "index.js",
+  "name": "@rectum/create-fz-app",
+  "version": "1.0.0",
+  "description": "Scaffold a TypeScript Flipper Zero JS app targeting Rectum Firmware (@rectum/fz-sdk)",
+  "bin": {
+    "create-fz-app": "./index.js"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
   "keywords": [
-    "momentum",
-    "momentum firmware",
-    "next-flip",
+    "rectum",
+    "rectum firmware",
     "flipper",
-    "flipper zero"
+    "flipper zero",
+    "create"
   ],
-  "author": "Flipper Devices",
+  "author": "Rectum Firmware contributors",
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Next-Flip/Momentum-Firmware.git",
+    "url": "git+https://github.com/amir16yp/Rectum-Firmware.git",
     "directory": "applications/system/js_app/packages/create-fz-app"
   },
+  "homepage": "https://github.com/amir16yp/Rectum-Firmware/tree/dev/applications/system/js_app/packages/create-fz-app",
+  "files": [
+    "index.js",
+    "template/",
+    "README.md"
+  ],
   "dependencies": {
     "prompts": "^2.4.2",
     "replace-in-file": "^8.2.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

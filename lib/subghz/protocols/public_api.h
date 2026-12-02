@@ -125,6 +125,55 @@ bool subghz_protocol_nice_flor_s_create_data(void *context, FlipperFormat *flipp
                                              SubGhzRadioPreset *preset, bool nice_one);
 
 /**
+ * New Nice O-Code remote generation. Writes the installer code to the file as well, which
+ * is what tells the decoder an otherwise ordinary looking Flor-S frame is an O-Code one.
+ */
+bool subghz_protocol_nice_o_create_data(
+    void *context,
+    FlipperFormat *flipper_format,
+    uint32_t serial,
+    uint8_t btn,
+    uint16_t cnt,
+    uint16_t ic,
+    SubGhzRadioPreset *preset);
+
+/** Same, in the 72 bit Nice One frame. */
+bool subghz_protocol_nice_o_one_create_data(
+    void *context,
+    FlipperFormat *flipper_format,
+    uint32_t serial,
+    uint8_t btn,
+    uint16_t cnt,
+    uint16_t ic,
+    SubGhzRadioPreset *preset);
+
+void subghz_protocol_nice_o_mask(uint8_t n, uint32_t *mask_32, uint16_t *mask_16);
+
+uint16_t subghz_protocol_nice_o_cnt_swap(uint16_t cnt);
+
+uint8_t subghz_protocol_nice_o_get_parcel(uint64_t data);
+
+uint64_t subghz_protocol_nice_o_make_key(
+    uint32_t serial,
+    uint16_t cnt,
+    uint8_t btn,
+    uint8_t parcel,
+    uint16_t ic,
+    const char *file_name);
+
+void subghz_protocol_decoder_nice_flor_s_set_skip_o_code(void *context, bool skip);
+
+#define SUBGHZ_NO_NICE_FLOR_S_RAINBOW_TABLE 0
+
+uint64_t subghz_protocol_nice_flor_s_decrypt_ic(uint64_t data, uint16_t ic, const char *file_name);
+
+/**
+ * True when the last decoded Nice frame was O-Code with no installer code known.
+ * @param context Pointer to a SubGhzProtocolDecoderNiceFlorS instance
+ */
+bool subghz_protocol_decoder_nice_flor_s_is_o_code_no_ic(void *context);
+
+/**
  * Key generation from simple data.
  * @param context Pointer to a SubGhzProtocolEncoderSomfyTelis instance
  * @param flipper_format Pointer to a FlipperFormat instance

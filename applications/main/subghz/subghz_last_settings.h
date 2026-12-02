@@ -34,6 +34,10 @@ typedef struct {
     uint8_t tx_power;
 } SubGhzLastSettings;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 SubGhzLastSettings *subghz_last_settings_alloc(void);
 
 void subghz_last_settings_free(SubGhzLastSettings *instance);
@@ -41,3 +45,7 @@ void subghz_last_settings_free(SubGhzLastSettings *instance);
 void subghz_last_settings_load(SubGhzLastSettings *instance, size_t preset_count);
 
 bool subghz_last_settings_save(SubGhzLastSettings *instance);
+
+#ifdef __cplusplus
+}
+#endif

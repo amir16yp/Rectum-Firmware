@@ -10,8 +10,8 @@ let flipper = require("flipper");
 
 ## firmwareVendor
 String representing the firmware installed on the device.
-Original firmware reports `"flipperdevices"`.
-Do **NOT** use this to check the presence or absence of features, refer to [other ways to check SDK compatibility](#js_builtin_sdk_compatibility).
+Rectum reports `"rectum"`; official firmware reports `"flipperdevices"`.
+Do **NOT** use this to check the presence or absence of features — use `doesSdkSupport` / `checkSdkFeatures` instead ([SDK compatibility](#js_builtin_sdk_compatibility)).
 
 ## jsSdkVersion
 Version of the JavaScript SDK.

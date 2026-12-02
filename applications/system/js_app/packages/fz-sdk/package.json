@@ -1,30 +1,207 @@
 {
-  "name": "@next-flip/fz-sdk-mntm",
-  "version": "1.0.1",
-  "description": "Type declarations and documentation for native JS modules available on Momentum Custom Firmware for Flipper Zero",
+  "name": "@rectum/fz-sdk",
+  "version": "1.0.2",
+  "description": "Type declarations, CLI, and docs for Rectum Firmware Flipper Zero JavaScript (mJS) modules",
   "keywords": [
-    "momentum",
-    "momentum firmware",
-    "next-flip",
+    "rectum",
+    "rectum firmware",
     "flipper",
     "flipper zero",
-    "framework"
+    "mjs",
+    "typescript",
+    "sdk"
   ],
-  "author": "Flipper Devices",
+  "author": "Rectum Firmware contributors",
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Next-Flip/Momentum-Firmware.git",
+    "url": "git+https://github.com/amir16yp/Rectum-Firmware.git",
     "directory": "applications/system/js_app/packages/fz-sdk"
   },
+  "homepage": "https://github.com/amir16yp/Rectum-Firmware/tree/dev/applications/system/js_app/packages/fz-sdk",
+  "bugs": {
+    "url": "https://github.com/amir16yp/Rectum-Firmware/issues"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "fz-sdk": "./sdk.js"
+  },
+  "main": "./sdk.js",
+  "types": "./global.d.ts",
+  "exports": {
+    ".": {
+      "types": "./global.d.ts",
+      "default": "./sdk.js"
+    },
+    "./package.json": "./package.json",
+    "./global.d.ts": "./global.d.ts",
+    "./sdk.js": "./sdk.js",
+    "./badusb": {
+      "types": "./badusb/index.d.ts"
+    },
+    "./blebeacon": {
+      "types": "./blebeacon/index.d.ts"
+    },
+    "./event_loop": {
+      "types": "./event_loop/index.d.ts"
+    },
+    "./flipper": {
+      "types": "./flipper/index.d.ts"
+    },
+    "./flipperhttp": {
+      "types": "./flipperhttp/index.d.ts",
+      "default": "./flipperhttp/index.js"
+    },
+    "./gpio": {
+      "types": "./gpio/index.d.ts"
+    },
+    "./gui": {
+      "types": "./gui/index.d.ts"
+    },
+    "./gui/*": {
+      "types": "./gui/*.d.ts"
+    },
+    "./i2c": {
+      "types": "./i2c/index.d.ts"
+    },
+    "./infrared": {
+      "types": "./infrared/index.d.ts"
+    },
+    "./math": {
+      "types": "./math/index.d.ts"
+    },
+    "./notification": {
+      "types": "./notification/index.d.ts"
+    },
+    "./serial": {
+      "types": "./serial/index.d.ts"
+    },
+    "./spi": {
+      "types": "./spi/index.d.ts"
+    },
+    "./storage": {
+      "types": "./storage/index.d.ts"
+    },
+    "./subghz": {
+      "types": "./subghz/index.d.ts"
+    },
+    "./tests": {
+      "types": "./tests/index.d.ts"
+    },
+    "./usbdisk": {
+      "types": "./usbdisk/index.d.ts"
+    },
+    "./vgm": {
+      "types": "./vgm/index.d.ts"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "badusb": [
+        "badusb/index.d.ts"
+      ],
+      "blebeacon": [
+        "blebeacon/index.d.ts"
+      ],
+      "event_loop": [
+        "event_loop/index.d.ts"
+      ],
+      "flipper": [
+        "flipper/index.d.ts"
+      ],
+      "flipperhttp": [
+        "flipperhttp/index.d.ts"
+      ],
+      "gpio": [
+        "gpio/index.d.ts"
+      ],
+      "gui": [
+        "gui/index.d.ts"
+      ],
+      "gui/*": [
+        "gui/*"
+      ],
+      "i2c": [
+        "i2c/index.d.ts"
+      ],
+      "infrared": [
+        "infrared/index.d.ts"
+      ],
+      "math": [
+        "math/index.d.ts"
+      ],
+      "notification": [
+        "notification/index.d.ts"
+      ],
+      "serial": [
+        "serial/index.d.ts"
+      ],
+      "spi": [
+        "spi/index.d.ts"
+      ],
+      "storage": [
+        "storage/index.d.ts"
+      ],
+      "subghz": [
+        "subghz/index.d.ts"
+      ],
+      "tests": [
+        "tests/index.d.ts"
+      ],
+      "usbdisk": [
+        "usbdisk/index.d.ts"
+      ],
+      "vgm": [
+        "vgm/index.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "sdk.js",
+    "global.d.ts",
+    "tsconfig.json",
+    "typedoc.json",
+    "docs_readme.md",
+    "README.md",
+    "badusb/",
+    "blebeacon/",
+    "event_loop/",
+    "flipper/",
+    "flipperhttp/",
+    "gpio/",
+    "gui/",
+    "i2c/",
+    "infrared/",
+    "math/",
+    "notification/",
+    "serial/",
+    "spi/",
+    "storage/",
+    "subghz/",
+    "tests/",
+    "usbdisk/",
+    "vgm/"
+  ],
+  "scripts": {
+    "docs": "typedoc",
+    "docs:watch": "typedoc --watch",
+    "pack:check": "npm pack --dry-run"
+  },
   "dependencies": {
     "esbuild": "^0.24.0",
-    "esbuild-plugin-tsc": "^0.4.0",
     "json5": "^2.2.3",
-    "typedoc": "^0.26.10",
-    "typedoc-material-theme": "^1.1.0",
     "prompts": "^2.4.2",
     "serialport": "^12.0.0"
+  },
+  "devDependencies": {
+    "typedoc": "^0.26.10",
+    "typedoc-material-theme": "^1.1.0",
+    "typescript": "^5.6.3"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

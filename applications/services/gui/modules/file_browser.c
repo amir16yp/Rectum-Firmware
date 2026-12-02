@@ -147,6 +147,7 @@ typedef struct {
     const Icon *file_icon;
     bool hide_ext;
     size_t scroll_counter;
+    bool draw_seen;
 
     int32_t button_held_for_ticks;
 } FileBrowserModel;
@@ -172,7 +173,18 @@ static void file_browser_scroll_timer_callback(void *context)
 {
     furi_check(context);
     FileBrowser *browser = context;
-    with_view_model(browser->view, FileBrowserModel * model, { model->scroll_counter++; }, true);
+    bool animate = false;
+    with_view_model(
+        browser->view,
+        FileBrowserModel * model,
+        {
+            animate = model->draw_seen;
+            if (animate) {
+                model->scroll_counter++;
+                model->draw_seen = false;
+            }
+        },
+        animate);
 }
 
 static void file_browser_view_enter_callback(void *context)
@@ -637,6 +649,8 @@ static void browser_draw_list(Canvas *canvas, FileBrowserModel *model)
 static void file_browser_view_draw_callback(Canvas *canvas, void *_model)
 {
     FileBrowserModel *model = _model;
+
+    model->draw_seen = true;
 
     if (model->folder_loading) {
         browser_draw_loading(canvas, model);

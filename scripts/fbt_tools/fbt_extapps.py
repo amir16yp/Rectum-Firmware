@@ -150,6 +150,12 @@ class AppBuilder:
             CPPPATH=[self.app_env.Dir(self.app_work_dir), self.app._appdir],
         )
 
+        if self.app.fap_exclude_libs:
+            excluded = set(self.app.fap_exclude_libs)
+            self.app_env.Replace(
+                LIBS=[lib for lib in self.app_env["LIBS"] if lib not in excluded]
+            )
+
         app_sources = self.app_env.GatherSources(
             [self.app.sources, "!lib"], self.app_work_dir
         )

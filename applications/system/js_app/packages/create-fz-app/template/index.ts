@@ -1,9 +1,9 @@
 // import modules
 // caution: `eventLoop` HAS to be imported before `gui`, and `gui` HAS to be
 // imported before any `gui` submodules.
-import * as eventLoop from "@next-flip/fz-sdk-mntm/event_loop";
-import * as gui from "@next-flip/fz-sdk-mntm/gui";
-import * as dialog from "@next-flip/fz-sdk-mntm/gui/dialog";
+import * as eventLoop from "@rectum/fz-sdk/event_loop";
+import * as gui from "@rectum/fz-sdk/gui";
+import * as dialog from "@rectum/fz-sdk/gui/dialog";
 
 // a common pattern is to declare all the views that your app uses on one object
 const views = {

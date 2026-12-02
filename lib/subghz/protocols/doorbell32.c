@@ -58,6 +58,8 @@ const SubGhzProtocolDecoder subghz_protocol_doorbell32_decoder = {
     .serialize = subghz_protocol_decoder_doorbell32_serialize,
     .deserialize = subghz_protocol_decoder_doorbell32_deserialize,
     .get_string = subghz_protocol_decoder_doorbell32_get_string,
+    .get_hash_data_long = NULL,
+    .get_string_brief = NULL,
 };
 
 const SubGhzProtocolEncoder subghz_protocol_doorbell32_encoder = {
