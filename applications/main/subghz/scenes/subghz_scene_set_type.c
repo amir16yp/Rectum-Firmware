@@ -109,6 +109,12 @@ static const char *submenu_names[SetTypeMAX] = {
     [SetTypeSecPlus_v2_315_00] = "Security+2.0 315MHz",
     [SetTypeSecPlus_v2_390_00] = "Security+2.0 390MHz",
     [SetTypeSecPlus_v2_433_00] = "Security+2.0 433MHz",
+    [SetTypeTelcomaEdge] = "Telcoma EDGE 433MHz",
+    [SetTypeFaacTm_433] = "FAAC TM 433MHz",
+    [SetTypeFaacTm_868] = "FAAC TM 868MHz",
+    [SetTypeProteco] = "Proteco 433MHz",
+    [SetTypeBelKorn] = "BelKorn 433MHz",
+    [SetTypePrastel] = "Prastel 433MHz",
 };
 
 void subghz_scene_set_type_on_enter(void *context)
@@ -215,6 +221,16 @@ bool subghz_scene_set_type_generate_protocol_from_infos(SubGhz *subghz)
             subghz->txrx, gen_info.mod, gen_info.freq, gen_info.phoenix_v2.serial,
             gen_info.phoenix_v2.cnt);
         break;
+    case GenBelKorn:
+        generated_protocol = subghz_txrx_gen_belkorn_protocol(
+            subghz->txrx, gen_info.mod, gen_info.freq, gen_info.belkorn.serial,
+            gen_info.belkorn.btn, gen_info.belkorn.cnt);
+        break;
+    case GenPrastel:
+        generated_protocol = subghz_txrx_gen_prastel_protocol(
+            subghz->txrx, gen_info.mod, gen_info.freq, gen_info.prastel.serial,
+            gen_info.prastel.btn, gen_info.prastel.cnt);
+        break;
     default:
         furi_crash("Not implemented");
         break;
@@ -268,6 +284,8 @@ bool subghz_scene_set_type_on_event(void *context, SceneManagerEvent event)
             case GenNiceFlorS:        // Serial (u32), Button (u8), Counter (u16)
             case GenSecPlus2:         // Serial (u32), Button (u8), Counter (u32)
             case GenPhoenixV2:        // Serial (u32), Counter (u16)
+            case GenBelKorn:          // Serial (u64/36bit), Button (u8), Counter (u16)
+            case GenPrastel:          // Serial (u32), Button (u8), Counter (u16)
                 scene_manager_next_scene(subghz->scene_manager, SubGhzSceneSetSerial);
                 break;
             }

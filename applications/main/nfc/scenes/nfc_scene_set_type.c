@@ -31,6 +31,12 @@ void nfc_scene_set_type_on_enter(void *context)
         submenu_add_item(submenu, name, i, nfc_protocol_support_common_submenu_callback, instance);
     }
 
+    const uint32_t selected =
+        scene_manager_get_scene_state(instance->scene_manager, NfcSceneSetType);
+    if(selected) {
+        submenu_set_selected_item(submenu, selected - 1);
+    }
+
     view_dispatcher_switch_to_view(instance->view_dispatcher, NfcViewMenu);
 }
 
@@ -40,6 +46,8 @@ bool nfc_scene_set_type_on_event(void *context, SceneManagerEvent event)
     bool consumed = false;
 
     if (event.type == SceneManagerEventTypeCustom) {
+        scene_manager_set_scene_state(instance->scene_manager, NfcSceneSetType, event.event + 1);
+
         if (event.event == SubmenuIndexNFCA7) {
             nfc_scene_set_type_init_edit_data(instance->iso14443_3a_edit_data, 7);
             scene_manager_next_scene(instance->scene_manager, NfcSceneSetSak);

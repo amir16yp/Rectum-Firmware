@@ -8,7 +8,14 @@ App(
     stack_size=5 * 1024,
     order=30,
     resources="resources",
-    sources=["*.c*", "!plugins", "!nfc_cli.c", "!cli"],
+    sources=[
+        "*.c*",
+        "!plugins",
+        "!nfc_cli.c",
+        "!cli",
+        # Built by nfc_mf_ultralight plugin via helpers/mf_ultralight_*.c
+        "!mf_ultralight_key_recovery.c",
+    ],
     fap_libs=["assets", "mbedtls"],
     fap_icon="icon.png",
     fap_category="NFC",
@@ -131,6 +138,7 @@ App(
         "helpers/protocol_support/mf_plus/*.c",
         "helpers/protocol_support/iso14443_4a/*.c",
         "helpers/protocol_support/iso14443_3a/*.c",
+        "helpers/mf_plus_key_cache.c",
     ],
     fal_embedded=True,
 )
@@ -214,7 +222,29 @@ App(
     fal_embedded=True,
 )
 
+App(
+    appid="nfc_texkom",
+    targets=["f7"],
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="nfc_texkom_ep",
+    requires=["nfc"],
+    sources=[
+        "helpers/protocol_support/texkom/*.c",
+    ],
+    fal_embedded=True,
+)
+
+
 # Parser plugins
+
+App(
+    appid="bambu_parser",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="bambu_plugin_ep",
+    targets=["f7"],
+    requires=["nfc"],
+    sources=["plugins/supported_cards/bambu.c"],
+)
 
 App(
     appid="all_in_one_parser",

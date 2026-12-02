@@ -32,6 +32,7 @@
 #include "helpers/mfkey32_logger.h"
 #include "helpers/nfc_emv_parser.h"
 #include "helpers/mf_classic_key_cache.h"
+#include "helpers/mf_plus_key_cache.h"
 #include "helpers/protocol_support/nfc_protocol_support.h"
 #include "helpers/nfc_supported_cards.h"
 #include "helpers/felica_auth.h"
@@ -87,6 +88,12 @@
 #define NFC_APP_MF_ULTRALIGHT_C_DICT_USER_PATH                                                     \
     (NFC_APP_FOLDER "/assets/mf_ultralight_c_dict_user.nfc")
 #define NFC_APP_MF_ULTRALIGHT_C_DICT_SYSTEM_PATH (NFC_APP_FOLDER "/assets/mf_ultralight_c_dict.nfc")
+#define NFC_APP_MF_ULTRALIGHT_AES_DICT_USER_PATH \
+    (NFC_APP_FOLDER "/assets/mf_ultralight_aes_dict_user.nfc")
+#define NFC_APP_MF_ULTRALIGHT_AES_DICT_SYSTEM_PATH \
+    (NFC_APP_FOLDER "/assets/mf_ultralight_aes_dict.nfc")
+#define NFC_APP_MF_PLUS_DICT_USER_PATH   (NFC_APP_FOLDER "/assets/mf_plus_dict_user.nfc")
+#define NFC_APP_MF_PLUS_DICT_SYSTEM_PATH (NFC_APP_FOLDER "/assets/mf_plus_dict.nfc")
 
 #define NFC_MFKEY32_APP_PATH (EXT_PATH("apps/NFC/mfkey.fap"))
 
@@ -125,6 +132,27 @@ typedef struct {
     size_t dict_keys_current;
 } NfcMfUltralightCDictContext;
 
+typedef NfcMfUltralightCDictContext NfcMfUltralightAesDictContext;
+
+typedef struct {
+    KeysDict* user_dict;
+    KeysDict* system_dict;
+    bool on_system_dict;
+    uint8_t sectors_total;
+    uint8_t sectors_read;
+    uint8_t current_sector;
+    uint8_t keys_found;
+    size_t dict_keys_total;
+    size_t dict_keys_current;
+    bool request_seen;
+    bool last_is_admin;
+    uint8_t last_sector;
+    uint8_t last_key_type;
+    uint8_t last_admin_type;
+    MfPlusKeyCache* key_cache;
+    bool cache_key_fed;
+} NfcMfPlusDictAttackContext;
+
 typedef enum {
     NfcMfUltralightCWriteDictIdle,      /**< No dict open; safe to open either dict. */
     NfcMfUltralightCWriteDictUser,      /**< User dict currently open. */
@@ -136,6 +164,9 @@ typedef struct {
     bool copy_key; /**< True = overwrite target 3DES key with source key pages. */
     NfcMfUltralightCWriteDictState dict_state; /**< Which dict is open for write-phase auth. */
 } NfcMfUltralightCWriteContext;
+
+typedef struct MfUltralightCRecoveryContext MfUltralightCRecoveryContext;
+typedef struct MfUltralightCRestoreContext MfUltralightCRestoreContext;
 
 struct NfcApp {
     DialogsApp *dialogs;
@@ -176,6 +207,10 @@ struct NfcApp {
     SlixUnlock *slix_unlock;
     NfcMfClassicDictAttackContext nfc_dict_context;
     NfcMfUltralightCDictContext mf_ultralight_c_dict_context;
+    NfcMfUltralightAesDictContext mf_ultralight_aes_dict_context;
+    NfcMfPlusDictAttackContext mf_plus_dict_context;
+    MfUltralightCRecoveryContext* mf_ultralight_c_recovery_context;
+    MfUltralightCRestoreContext* mf_ultralight_c_restore_context;
     NfcMfUltralightCWriteContext mf_ultralight_c_write_context;
     Mfkey32Logger *mfkey32_logger;
     MfUserDict *mf_user_dict;

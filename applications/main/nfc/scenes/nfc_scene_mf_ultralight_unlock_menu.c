@@ -24,8 +24,9 @@ void nfc_scene_mf_ultralight_unlock_menu_on_enter(void *context)
     if (nfc_device_get_protocol(nfc->nfc_device) == NfcProtocolMfUltralight) {
         const MfUltralightData *mfu_data =
             nfc_device_get_data(nfc->nfc_device, NfcProtocolMfUltralight);
-        // Hide for MFU-C since it uses 3DES
-        if (mfu_data->type != MfUltralightTypeMfulC) {
+        // Hide for MFU-C / UL-AES since they use 16-byte keys via DesAuth
+        if (mfu_data->type != MfUltralightTypeMfulC &&
+            mfu_data->type != MfUltralightTypeUltralightAES) {
             submenu_add_item(submenu, "Unlock With Reader", SubmenuIndexMfUlUnlockMenuReader,
                              nfc_scene_mf_ultralight_unlock_menu_submenu_callback, nfc);
         }

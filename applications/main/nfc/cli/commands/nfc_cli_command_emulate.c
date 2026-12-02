@@ -38,6 +38,7 @@ static void nfc_cli_emulate_free_ctx(NfcCliActionContext *ctx)
 static const NfcProtocol supported_protocols[] = {
     NfcProtocolIso14443_3a, NfcProtocolIso14443_4a, NfcProtocolIso15693_3, NfcProtocolMfUltralight,
     NfcProtocolMfClassic,   NfcProtocolSlix,        NfcProtocolFelica,
+    NfcProtocolTexkom,
 };
 
 static bool nfc_cli_emulate_protocol_supports_emulation(NfcProtocol protocol)

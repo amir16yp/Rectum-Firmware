@@ -26,6 +26,13 @@
 #define SUBGHZ_LAST_SETTING_FIELD_HOPPING_THRESHOLD "HoppingThreshold"
 #define SUBGHZ_LAST_SETTING_FIELD_TX_POWER "TXPower"
 
+// Flags the receiver config can ignore; extend when adding a new "Ignore ..." option
+#define SUBGHZ_LAST_SETTING_IGNORE_FILTER_MASK                                             \
+    (SubGhzProtocolFilter_ReversRB2 | SubGhzProtocolFilter_Alarms |                        \
+     SubGhzProtocolFilter_Sensors | SubGhzProtocolFilter_Princeton |                       \
+     SubGhzProtocolFilter_NiceFlorS | SubGhzProtocolFilter_Weather |                       \
+     SubGhzProtocolFilter_TPMS)
+
 SubGhzLastSettings *subghz_last_settings_alloc(void)
 {
     SubGhzLastSettings *instance = malloc(sizeof(SubGhzLastSettings));
@@ -100,6 +107,9 @@ void subghz_last_settings_load(SubGhzLastSettings *instance, size_t preset_count
                                             &instance->ignore_filter, 1)) {
                 flipper_format_rewind(fff_data_file);
             }
+            // A file from another firmware may use these bits differently; stray ones
+            // would hide whole groups of protocols in Read
+            instance->ignore_filter &= SUBGHZ_LAST_SETTING_IGNORE_FILTER_MASK;
             if (!flipper_format_read_uint32(fff_data_file, SUBGHZ_LAST_SETTING_FIELD_FILTER,
                                             &instance->filter, 1)) {
                 flipper_format_rewind(fff_data_file);

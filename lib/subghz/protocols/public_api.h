@@ -208,6 +208,28 @@ bool subghz_protocol_ditec_gol4_create_data(void *context, FlipperFormat *flippe
                                             uint32_t serial, uint8_t btn, uint16_t cnt,
                                             SubGhzRadioPreset *preset);
 
+/**
+ * Key generation for BelKorn rolling remotes.
+ */
+bool subghz_protocol_belkorn_create_data(
+    void *context,
+    FlipperFormat *flipper_format,
+    uint64_t serial,
+    uint8_t btn,
+    uint16_t cnt,
+    SubGhzRadioPreset *preset);
+
+/**
+ * Key generation for Prastel 42-bit rolling remotes.
+ */
+bool subghz_protocol_prastel_create_data(
+    void *context,
+    FlipperFormat *flipper_format,
+    uint32_t serial,
+    uint8_t btn,
+    uint16_t cnt,
+    SubGhzRadioPreset *preset);
+
 typedef struct SubGhzProtocolDecoderBinRAW SubGhzProtocolDecoderBinRAW;
 
 void subghz_protocol_decoder_bin_raw_data_input_rssi(SubGhzProtocolDecoderBinRAW *instance,

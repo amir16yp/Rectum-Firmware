@@ -851,6 +851,60 @@ void subghz_scene_set_type_fill_generation_infos(GenInfo *infos_dest, SetType ty
                              .phoenix_v2.serial = (key & 0x0FFFFFFF) | 0xB0000000,
                              .phoenix_v2.cnt = 0x025D};
         break;
+    case SetTypeTelcomaEdge:
+        gen_info = (GenInfo){.type = GenData,
+                             .mod = "AM650",
+                             .freq = 433920000,
+                             .data.name = SUBGHZ_PROTOCOL_TELCOMA_EDGE_NAME,
+                             // 0xFF preamble + serial; one-hot channel in low 3 bits
+                             .data.key = 0xFF000000 | (key & 0x00FFFFF8),
+                             .data.bits = 32,
+                             .data.te = 0};
+        break;
+    case SetTypeFaacTm_433:
+        gen_info = (GenInfo){.type = GenData,
+                             .mod = "AM650",
+                             .freq = 433920000,
+                             .data.name = SUBGHZ_PROTOCOL_FAAC_TM_NAME,
+                             .data.key = (key & 0xFFF),
+                             .data.bits = 12,
+                             .data.te = 400};
+        break;
+    case SetTypeFaacTm_868:
+        gen_info = (GenInfo){.type = GenData,
+                             .mod = "AM650",
+                             .freq = 868350000,
+                             .data.name = SUBGHZ_PROTOCOL_FAAC_TM_NAME,
+                             .data.key = (key & 0xFFF),
+                             .data.bits = 12,
+                             .data.te = 400};
+        break;
+    case SetTypeProteco:
+        gen_info = (GenInfo){.type = GenData,
+                             .mod = "AM650",
+                             .freq = 433920000,
+                             .data.name = SUBGHZ_PROTOCOL_PROTECO_NAME,
+                             // TX3: low 2 bits are the button, A (gate) = 0x2
+                             .data.key = (key & 0x00FFFFFC) | 0x2,
+                             .data.bits = 24,
+                             .data.te = 0};
+        break;
+    case SetTypeBelKorn:
+        gen_info = (GenInfo){.type = GenBelKorn,
+                             .mod = "AM650",
+                             .freq = 433920000,
+                             .belkorn.serial = ((key & 0x0FFFFFFFFFULL) | ((uint64_t)(key & 1) << 32)),
+                             .belkorn.btn = 0x01,
+                             .belkorn.cnt = 0x05};
+        break;
+    case SetTypePrastel:
+        gen_info = (GenInfo){.type = GenPrastel,
+                             .mod = "AM650",
+                             .freq = 433920000,
+                             .prastel.serial = key & SUBGHZ_PROTOCOL_PRASTEL_SERIAL_MASK,
+                             .prastel.btn = 0x01,
+                             .prastel.cnt = 0x03};
+        break;
     default:
         furi_crash("Not implemented");
         break;

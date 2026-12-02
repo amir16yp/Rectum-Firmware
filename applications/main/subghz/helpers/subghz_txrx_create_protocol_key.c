@@ -2,6 +2,7 @@
 #include "subghz_txrx_create_protocol_key.h"
 #include <lib/subghz/transmitter.h>
 #include <lib/subghz/protocols/protocol_items.h>
+#include <lib/subghz/protocols/public_api.h>
 #include <lib/subghz/protocols/keeloq.h>
 #include <lib/subghz/protocols/secplus_v1.h>
 #include <lib/subghz/protocols/secplus_v2.h>
@@ -473,4 +474,44 @@ void subghz_txrx_gen_key_marantec(uint64_t *result_key)
     uint8_t crc = subghz_protocol_marantec_crc8(tdata, sizeof(tdata));
 
     *result_key = ((full_key_no_crc >> 8) << 8) | crc;
+}
+
+bool subghz_txrx_gen_belkorn_protocol(void *context, const char *preset_name, uint32_t frequency,
+                                      uint64_t serial, uint8_t btn, uint16_t cnt)
+{
+    SubGhzTxRx *txrx = context;
+    bool res = false;
+
+    txrx->transmitter =
+        subghz_transmitter_alloc_init(txrx->environment, SUBGHZ_PROTOCOL_BELKORN_NAME);
+    subghz_txrx_set_preset(txrx, preset_name, frequency, NAN, NAN, NULL, 0);
+
+    if (txrx->transmitter && subghz_protocol_belkorn_create_data(
+                                 subghz_transmitter_get_protocol_instance(txrx->transmitter),
+                                 txrx->fff_data, serial, btn, cnt, txrx->preset)) {
+        res = true;
+    }
+
+    subghz_transmitter_free(txrx->transmitter);
+    return res;
+}
+
+bool subghz_txrx_gen_prastel_protocol(void *context, const char *preset_name, uint32_t frequency,
+                                      uint32_t serial, uint8_t btn, uint16_t cnt)
+{
+    SubGhzTxRx *txrx = context;
+    bool res = false;
+
+    txrx->transmitter =
+        subghz_transmitter_alloc_init(txrx->environment, SUBGHZ_PROTOCOL_PRASTEL_NAME);
+    subghz_txrx_set_preset(txrx, preset_name, frequency, NAN, NAN, NULL, 0);
+
+    if (txrx->transmitter && subghz_protocol_prastel_create_data(
+                                 subghz_transmitter_get_protocol_instance(txrx->transmitter),
+                                 txrx->fff_data, serial, btn, cnt, txrx->preset)) {
+        res = true;
+    }
+
+    subghz_transmitter_free(txrx->transmitter);
+    return res;
 }

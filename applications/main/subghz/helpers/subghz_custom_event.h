@@ -170,6 +170,12 @@ typedef enum {
     SetTypeSecPlus_v2_315_00,
     SetTypeSecPlus_v2_390_00,
     SetTypeSecPlus_v2_433_00,
+    SetTypeTelcomaEdge,
+    SetTypeFaacTm_433,
+    SetTypeFaacTm_868,
+    SetTypeProteco,
+    SetTypeBelKorn,
+    SetTypePrastel,
 
     SetTypeMAX,
 } SetType;

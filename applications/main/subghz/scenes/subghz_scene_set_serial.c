@@ -64,6 +64,14 @@ void subghz_scene_set_serial_on_enter(void *context)
         byte_ptr = (uint8_t *)&subghz->gen_info->ditec_gol4.serial;
         byte_count = sizeof(subghz->gen_info->ditec_gol4.serial);
         break;
+    case GenBelKorn:
+        byte_ptr = (uint8_t *)&subghz->gen_info->belkorn.serial;
+        byte_count = sizeof(subghz->gen_info->belkorn.serial);
+        break;
+    case GenPrastel:
+        byte_ptr = (uint8_t *)&subghz->gen_info->prastel.serial;
+        byte_count = sizeof(subghz->gen_info->prastel.serial);
+        break;
     case GenNiceFlorS:
         byte_ptr = (uint8_t *)&subghz->gen_info->nice_flor_s.serial;
         byte_count = sizeof(subghz->gen_info->nice_flor_s.serial);
@@ -87,7 +95,11 @@ void subghz_scene_set_serial_on_enter(void *context)
     furi_assert(byte_ptr);
     furi_assert(byte_count > 0);
 
-    *((uint32_t *)byte_ptr) = __bswap32(*((uint32_t *)byte_ptr)); // Convert
+    if (byte_count == 8) {
+        *((uint64_t *)byte_ptr) = __builtin_bswap64(*((uint64_t *)byte_ptr));
+    } else {
+        *((uint32_t *)byte_ptr) = __bswap32(*((uint32_t *)byte_ptr)); // Convert
+    }
 
     // Setup view
     ByteInput *byte_input = subghz->byte_input;
@@ -159,6 +171,13 @@ bool subghz_scene_set_serial_on_event(void *context, SceneManagerEvent event)
                 subghz->gen_info->phoenix_v2.serial =
                     __bswap32(subghz->gen_info->phoenix_v2.serial);
                 break;
+            case GenBelKorn:
+                subghz->gen_info->belkorn.serial =
+                    __builtin_bswap64(subghz->gen_info->belkorn.serial);
+                break;
+            case GenPrastel:
+                subghz->gen_info->prastel.serial = __bswap32(subghz->gen_info->prastel.serial);
+                break;
             // Not needed for these types
             case GenData:
             case GenSecPlus1:
@@ -180,6 +199,8 @@ bool subghz_scene_set_serial_on_event(void *context, SceneManagerEvent event)
             case GenDitecGOL4:
             case GenNiceFlorS:
             case GenSecPlus2:
+            case GenBelKorn:
+            case GenPrastel:
                 scene_manager_next_scene(subghz->scene_manager, SubGhzSceneSetButton);
                 break;
             case GenCameAtomo:

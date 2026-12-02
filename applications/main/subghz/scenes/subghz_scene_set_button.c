@@ -58,6 +58,14 @@ void subghz_scene_set_button_on_enter(void *context)
         byte_ptr = &subghz->gen_info->ditec_gol4.btn;
         byte_count = sizeof(subghz->gen_info->ditec_gol4.btn);
         break;
+    case GenBelKorn:
+        byte_ptr = &subghz->gen_info->belkorn.btn;
+        byte_count = sizeof(subghz->gen_info->belkorn.btn);
+        break;
+    case GenPrastel:
+        byte_ptr = &subghz->gen_info->prastel.btn;
+        byte_count = sizeof(subghz->gen_info->prastel.btn);
+        break;
     case GenNiceFlorS:
         byte_ptr = &subghz->gen_info->nice_flor_s.btn;
         byte_count = sizeof(subghz->gen_info->nice_flor_s.btn);
@@ -107,6 +115,8 @@ bool subghz_scene_set_button_on_event(void *context, SceneManagerEvent event)
             case GenNiceFlorS:
             case GenSomfyKeytis:
             case GenSecPlus2:
+            case GenBelKorn:
+            case GenPrastel:
                 scene_manager_next_scene(subghz->scene_manager, SubGhzSceneSetCounter);
                 break;
             // Not needed for these types
